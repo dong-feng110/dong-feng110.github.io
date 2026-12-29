@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#05070f">
+  <title>管理后台 · DF.LAB</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4 56 18v28L32 60 8 46V18z' fill='%23070b18' stroke='url(%23g)' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='24' fill='url(%23g)'%3EDF%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+  <div class="bg-fx" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow glow-a"></div>
+    <div class="bg-glow glow-b"></div>
+    <div class="bg-noise"></div>
+  </div>
+
+  <header class="nav scrolled">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 4 56 18v28L32 60 8 46V18z" stroke="url(#brandGrad)" stroke-width="4" fill="rgba(7,11,24,.7)"/>
+          <path d="M32 15 46 23v16l-14 8-14-8V23z" fill="url(#brandGrad)" opacity=".18"/>
+          <circle cx="32" cy="31" r="5" fill="url(#brandGrad)"/>
+        </svg>
+        <span class="brand-name" id="brandName">DF<span class="brand-dot">.</span>LAB</span>
+      </a>
+      <a class="btn btn-ghost btn-sm" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+        返回首页
+      </a>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="admin-head">
+      <p class="section-label"><span>ADMIN</span> CONSOLE</p>
+      <h1>管理后台</h1>
+      <p class="admin-sub">连接你的 GitHub 仓库后，上传安装包即可自动发布到公网页面。</p>
+    </div>
+
+    <!-- ============ 连接面板 ============ -->
+    <section id="connectView" class="admin-grid">
+      <div class="panel">
+        <h2 class="panel-title"><i class="step-no">01</i>连接 GitHub 仓库</h2>
+        <div class="field">
+          <label for="tokenInput">GitHub 令牌（Fine-grained PAT）</label>
+          <input id="tokenInput" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+          <p class="hint">令牌只保存在本机浏览器，仅用于上传安装包和更新页面清单。</p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ownerInput">仓库所有者</label>
+            <input id="ownerInput" type="text" placeholder="GitHub 用户名" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="repoInput">仓库名称</label>
+            <input id="repoInput" type="text" placeholder="仓库名" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <label class="check">
+          <input id="rememberToken" type="checkbox" checked>
+          <span>记住令牌（下次打开自动连接）</span>
+        </label>
+        <button class="btn btn-primary btn-block" id="connectBtn" type="button">验证并连接</button>
+        <p class="connect-status" id="connectStatus"></p>
+      </div>
+
+      <div class="panel guide-panel">
+        <h2 class="panel-title"><i class="step-no">?</i>如何获取令牌</h2>
+        <ol class="guide-steps">
+          <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 新建 Fine-grained token</a> 页面并登录。</li>
+          <li><b>Repository access</b> 选择 <em>Only select repositories</em>，勾选 <code id="guideRepo">dong-feng110/dong-feng110.github.io</code>。</li>
+          <li><b>Permissions → Repository permissions</b> 找到 <b>Contents</b>，权限设为 <em>Read and write</em>。</li>
+          <li>点击 <b>Generate token</b>，复制生成的 <code>github_pat_...</code> 粘贴到左侧即可。</li>
+        </ol>
+        <p class="guide-note">令牌可随时在 GitHub 设置中撤销；页面本身是公开的，但令牌只存在你的浏览器里。</p>
+      </div>
+    </section>
+
+    <!-- ============ 工作台 ============ -->
+    <section id="workspaceView" hidden>
+      <div class="conn-bar">
+        <div class="conn-user">
+          <img id="connAvatar" alt="GitHub 头像">
+          <div class="conn-meta">
+            <b id="connLogin">—</b>
+            <span id="connRepo">—</span>
+          </div>
+        </div>
+        <div class="conn-actions">
+          <a class="btn btn-ghost btn-sm" id="viewSiteBtn" href="index.html" target="_blank" rel="noopener">查看公网页面 ↗</a>
+          <button class="btn btn-ghost btn-sm" id="disconnectBtn" type="button">断开连接</button>
+        </div>
+      </div>
+
+      <div class="admin-grid workspace-grid">
+        <div class="panel">
+          <h2 class="panel-title"><i class="step-no">02</i>上传新软件</h2>
+          <form id="uploadForm" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="swName">软件名称 *</label>
+                <input id="swName" type="text" maxlength="40" placeholder="例如：星轨桌面整理" autocomplete="off">
+              </div>
+              <div class="field field-narrow">
+                <label for="swVersion">版本号</label>
+                <input id="swVersion" type="text" maxlength="20" placeholder="v1.0.0" value="v1.0.0" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="swDesc">一句话简介 *</label>
+              <textarea id="swDesc" rows="2" maxlength="120" placeholder="这个软件能帮用户做什么？"></textarea>
+            </div>
+
+            <div class="field-row">
+              <div class="field field-narrow">
+                <label for="swIcon">图标（Emoji）</label>
+                <input id="swIcon" type="text" maxlength="4" placeholder="🚀" value="🚀" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="swTags">标签（逗号分隔）</label>
+                <input id="swTags" type="text" maxlength="60" placeholder="效率, 桌面工具" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>支持平台（可多选）</label>
+              <div class="platform-picks" id="platformPicks"></div>
+            </div>
+
+            <div class="field">
+              <label>安装包文件</label>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="选择或拖拽安装包文件">
+                <input id="swFile" type="file" hidden>
+                <div class="dz-icon">⬆</div>
+                <p class="dz-title" id="dzTitle">点击选择或拖拽安装包到此处</p>
+                <p class="dz-sub">支持 exe / msi / dmg / apk / zip 等，单个文件不超过 100 MB</p>
+              </div>
+              <p class="hint" id="fileHint"></p>
+            </div>
+
+            <div class="field">
+              <label for="swExternal">或填写外部下载链接（可选）</label>
+              <input id="swExternal" type="url" placeholder="https://... 适用于大于 100 MB 的文件或网盘链接" autocomplete="off">
+              <p class="hint">同时选择了文件时，优先使用上传的文件。</p>
+            </div>
+
+            <div class="progress" id="progressWrap" hidden>
+              <div class="progress-bar"><i id="progressFill"></i></div>
+              <span class="progress-text" id="progressText">准备中…</span>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="uploadBtn" type="submit">上传并发布</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel-title"><i class="step-no">03</i>已发布作品 <span class="count-badge" id="adminCount">0</span></h2>
+          <div class="admin-list" id="adminList"></div>
+          <p class="hint list-hint">删除只影响页面展示，已上传到仓库的安装包文件会一并清理。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
