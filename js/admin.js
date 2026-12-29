@@ -384,6 +384,10 @@
     setConnectBusy(true);
     if (!silent) setConnectStatus("正在验证令牌与仓库权限…", "");
 
+    // ghApi 从 state.token 读取令牌，必须在验证前先赋值
+    const prevToken = state.token;
+    state.token = token;
+
     try {
       const user = await ghApi("/user");
       const repoInfo = await ghApi(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
@@ -392,7 +396,6 @@
         throw Object.assign(new Error("no-push"), { custom: "当前令牌对该仓库没有写入权限，请确认 Contents 权限为 Read and write。" });
       }
 
-      state.token = token;
       state.owner = owner;
       state.repo = repo;
       state.login = user.login || owner;
@@ -413,6 +416,7 @@
       enterWorkspace();
       if (!silent) toast("已连接仓库 " + owner + "/" + repo, "success");
     } catch (err) {
+      state.token = prevToken;
       const msg = err && err.custom ? err.custom : describeError(err);
       setConnectStatus(msg, "err");
       if (silent) {

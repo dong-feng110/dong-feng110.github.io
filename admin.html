@@ -94,28 +94,6 @@
       </div>
     </section>
 
-    <!-- ============ 修改管理密码（登录后即可用，不必先连接仓库） ============ -->
-    <section id="passPanel" class="px-panel lock-pass-panel" hidden>
-      <h2 class="panel-title"><i class="step-no">04</i>修改管理密码</h2>
-      <form id="passForm" novalidate>
-        <div class="field-row">
-          <div class="field">
-            <label for="oldPass">当前密码</label>
-            <input id="oldPass" type="password" placeholder="输入当前密码" autocomplete="current-password">
-          </div>
-          <div class="field">
-            <label for="newPass">新密码（至少 6 位）</label>
-            <input id="newPass" type="password" placeholder="输入新密码" autocomplete="new-password">
-          </div>
-        </div>
-        <button class="px-btn px-btn-cream btn-block" id="passBtn" type="submit">
-          <span class="btn-ico" data-sprite="check"></span>保存新密码
-        </button>
-        <p class="connect-status" id="passStatus"></p>
-        <p class="hint">新密码会先在本浏览器生效；若已连接 GitHub 仓库，会同步写入仓库的 js/config.js，Pages 重新构建后对所有设备生效。</p>
-      </form>
-    </section>
-
     <!-- ============ 工作台 ============ -->
     <section id="workspaceView" hidden>
       <div class="conn-bar">
@@ -202,6 +180,28 @@
           <p class="hint list-hint">删除只影响页面展示，已上传到仓库的安装包文件会一并清理。</p>
         </div>
       </div>
+    </section>
+
+    <!-- ============ 修改管理密码（登录后即可用，不必先连接仓库） ============ -->
+    <section id="passPanel" class="px-panel lock-pass-panel" hidden>
+      <h2 class="panel-title"><i class="step-no">04</i>修改管理密码</h2>
+      <form id="passForm" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="oldPass">当前密码</label>
+            <input id="oldPass" type="password" placeholder="输入当前密码" autocomplete="current-password">
+          </div>
+          <div class="field">
+            <label for="newPass">新密码（至少 6 位）</label>
+            <input id="newPass" type="password" placeholder="输入新密码" autocomplete="new-password">
+          </div>
+        </div>
+        <button class="px-btn px-btn-cream btn-block" id="passBtn" type="submit">
+          <span class="btn-ico" data-sprite="check"></span>保存新密码
+        </button>
+        <p class="connect-status" id="passStatus"></p>
+        <p class="hint">新密码会先在本浏览器生效；若已连接 GitHub 仓库，会同步写入仓库的 js/config.js，Pages 重新构建后对所有设备生效。</p>
+      </form>
     </section>
   </main>
 
