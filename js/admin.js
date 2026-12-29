@@ -12,8 +12,15 @@
   const LS_PASS = "df_admin_pass_hash";
   const SS_AUTH = "df_admin_auth";
 
-  const MAX_FILE_SIZE = 100 * 1024 * 1024; // GitHub 仓库单文件上限 100 MB
-  const WARN_FILE_SIZE = 50 * 1024 * 1024;
+  // GitHub 对仓库内单个文件的硬上限是 100 MiB（104857600 字节），超过会被直接拒绝；
+  // 且 Contents API 要求把文件转成 Base64 塞进 JSON，体积会涨约 1/3，
+  // 所以真实可用上限取 95 MB，再大的文件请使用外部下载链接。
+  const MAX_FILE_SIZE = 95 * 1024 * 1024;
+  const MAX_FILE_LABEL = "95 MB";
+  const WARN_FILE_SIZE = 40 * 1024 * 1024;
+  // 超过该体积改走 Git Data API（blobs → trees → commits → refs），
+  // 避免 Contents API 对大文件返回 422 的问题。
+  const BIG_FILE_THRESHOLD = 8 * 1024 * 1024;
   const PLATFORM_OPTIONS = ["Windows", "macOS", "Linux", "Android", "iOS", "Web"];
 
   const state = {
@@ -24,6 +31,7 @@
     avatar: "",
     items: [],
     manifestSha: null,
+    branch: "",
     file: null,
     busy: false
   };
@@ -102,16 +110,29 @@
     return base.slice(0, 80) + ext.slice(0, 16);
   }
 
+  function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const chunk = 0x8000; // 32 KB 一段，避免 apply 参数过多
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  // 用 ArrayBuffer 分块转 Base64：比 readAsDataURL 省一份内存，90 MB 级别的包更稳
   function fileToBase64(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => {
-        const result = String(reader.result || "");
-        const idx = result.indexOf(",");
-        resolve(idx >= 0 ? result.slice(idx + 1) : result);
+        try {
+          resolve(arrayBufferToBase64(reader.result));
+        } catch (e) {
+          reject(new Error("读取文件失败"));
+        }
       };
       reader.onerror = () => reject(new Error("读取文件失败"));
-      reader.readAsDataURL(file);
+      reader.readAsArrayBuffer(file);
     });
   }
 
@@ -149,12 +170,19 @@
 
   function describeError(err) {
     const status = err && err.status;
+    const raw = err && err.message && !/^HTTP \d+$/.test(err.message) ? err.message : "";
+    const withRaw = (text) => (raw ? text + "（GitHub 返回：" + raw + "）" : text);
     if (status === 401) return "令牌无效或已过期，请重新生成并填写。";
-    if (status === 403) return "权限不足或触发限流：请确认令牌对该仓库的 Contents 权限为 Read and write。";
+    if (status === 403) return withRaw("权限不足或触发限流：请确认令牌对该仓库的 Contents 权限为 Read and write");
     if (status === 404) return "仓库不存在，或令牌没有被授权访问该仓库。";
-    if (status === 422) return "请求被拒绝：可能是文件过大（超过 100 MB）或文件名冲突。";
-    if (status === 409) return "软件清单刚被更新过，请刷新页面后重试。";
-    if (err && err.message) return err.message;
+    if (status === 413) {
+      return `请求体过大：文件超过 GitHub 单文件上限，无法直接放进仓库，请改用外部下载链接。`;
+    }
+    if (status === 422) {
+      return withRaw(`请求被拒绝：可能是文件超过 ${MAX_FILE_LABEL}、文件名冲突，或仓库刚被更新过`);
+    }
+    if (status === 409) return "软件清单或仓库刚被更新过，请刷新页面后重试。";
+    if (raw) return raw;
     return "操作失败，请检查网络后重试。";
   }
 
@@ -189,6 +217,88 @@
       if (sha) body.sha = sha;
       xhr.send(JSON.stringify(body));
     });
+  }
+
+  function postJsonWithProgress(path, payload, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "https://api.github.com" + path);
+      xhr.setRequestHeader("Authorization", "Bearer " + state.token);
+      xhr.setRequestHeader("Accept", "application/vnd.github+json");
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.setRequestHeader("X-GitHub-Api-Version", "2022-11-28");
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total);
+      };
+      xhr.onload = () => {
+        let data = null;
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch (e) {
+          data = null;
+        }
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(data);
+        } else {
+          const err = new Error((data && data.message) || "HTTP " + xhr.status);
+          err.status = xhr.status;
+          reject(err);
+        }
+      };
+      xhr.onerror = () => reject(new Error("网络异常，上传中断"));
+      xhr.send(JSON.stringify(payload));
+    });
+  }
+
+  async function getDefaultBranch() {
+    const repo = await ghApi(`/repos/${state.owner}/${state.repo}`);
+    return (repo && repo.default_branch) || "main";
+  }
+
+  async function getHeadCommit() {
+    if (!state.branch) state.branch = await getDefaultBranch();
+    const ref = await ghApi(`/repos/${state.owner}/${state.repo}/git/ref/heads/${encodePath(state.branch)}`);
+    const commit = await ghApi(`/repos/${state.owner}/${state.repo}/git/commits/${ref.object.sha}`);
+    return { sha: ref.object.sha, tree: commit.tree.sha };
+  }
+
+  /* 走 Git Data API：blob → tree → commit → 推进分支引用。
+     Contents API 对大文件会直接 422，这条通道是 GitHub 为大文件准备的正规路径。 */
+  async function putBigFileWithProgress(path, base64, message, onProgress) {
+    const blob = await postJsonWithProgress(
+      `/repos/${state.owner}/${state.repo}/git/blobs`,
+      { content: base64, encoding: "base64" },
+      onProgress
+    );
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const head = await getHeadCommit();
+      const tree = await ghApi(`/repos/${state.owner}/${state.repo}/git/trees`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          base_tree: head.tree,
+          tree: [{ path: path, mode: "100644", type: "blob", sha: blob.sha }]
+        })
+      });
+      const commit = await ghApi(`/repos/${state.owner}/${state.repo}/git/commits`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message, tree: tree.sha, parents: [head.sha] })
+      });
+      try {
+        await ghApi(`/repos/${state.owner}/${state.repo}/git/refs/heads/${encodePath(state.branch)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sha: commit.sha, force: false })
+        });
+        return commit;
+      } catch (err) {
+        // 分支刚被别人推进过：重新拉最新提交，再提交一次
+        if (attempt === 0 && (err.status === 422 || err.status === 409)) continue;
+        throw err;
+      }
+    }
   }
 
   async function loadManifest() {
@@ -398,6 +508,7 @@
 
       state.owner = owner;
       state.repo = repo;
+      state.branch = "";
       state.login = user.login || owner;
       state.avatar = user.avatar_url || "";
 
@@ -437,6 +548,7 @@
     if (login) login.textContent = state.login || state.owner;
     const repo = $("#connRepo");
     if (repo) repo.textContent = state.owner + "/" + state.repo;
+    updateReleaseLink(state.owner, state.repo);
 
     const viewBtn = $("#viewSiteBtn");
     if (viewBtn) {
@@ -453,6 +565,7 @@
     state.avatar = "";
     state.items = [];
     state.manifestSha = null;
+    state.branch = "";
     state.file = null;
     localStorage.removeItem(LS_TOKEN);
     $("#tokenInput").value = "";
@@ -497,9 +610,9 @@
       $("#swFile").value = "";
       dz.classList.remove("has-file");
       dzTitle.textContent = "点击选择或拖拽安装包到此处";
-      hint.textContent = `「${file.name}」大小为 ${formatSize(file.size)}，超过 100 MB 上限。请改用下方外部下载链接。`;
+      hint.textContent = `「${file.name}」大小为 ${formatSize(file.size)}，超过 ${MAX_FILE_LABEL} 上限（GitHub 仓库单文件硬上限 100 MB）。请改用下方外部下载链接。`;
       hint.className = "hint err";
-      toast("安装包超过 100 MB，请改用外部下载链接", "error");
+      toast(`安装包超过 ${MAX_FILE_LABEL}，请改用外部下载链接`, "error");
       return;
     }
 
@@ -626,33 +739,37 @@
       };
 
       if (file) {
-        if (file.size > MAX_FILE_SIZE) throw new Error("安装包超过 100 MB 上限，请改用外部下载链接");
+        if (file.size > MAX_FILE_SIZE) {
+          throw new Error(`安装包 ${formatSize(file.size)} 超过 ${MAX_FILE_LABEL} 上限，请改用外部下载链接`);
+        }
 
         setProgress(4, "读取安装包文件…");
         const base64 = await fileToBase64(file);
 
         const storedName = sanitizeFileName(file.name);
         const path = "downloads/" + storedName;
+        const commitMessage = `feat: 上传安装包 ${name} ${version}`;
+        const reportProgress = (ratio) => {
+          const pct = 8 + ratio * 74;
+          setProgress(pct, `上传安装包中… ${Math.round(pct)}%`);
+        };
 
-        setProgress(8, "检查仓库中是否已有同名文件…");
-        let sha = null;
-        try {
-          const existing = await ghApi(`/repos/${state.owner}/${state.repo}/contents/${encodePath(path)}`);
-          if (existing && existing.sha) sha = existing.sha;
-        } catch (err) {
-          if (err.status !== 404) throw err;
-        }
-
-        await putFileWithProgress(
-          path,
-          base64,
-          `feat: 上传安装包 ${name} ${version}`,
-          sha,
-          (ratio) => {
-            const pct = 8 + ratio * 72;
-            setProgress(pct, `上传安装包中… ${Math.round(pct)}%`);
+        if (file.size > BIG_FILE_THRESHOLD) {
+          // 大文件走 Git Data API（blob → tree → commit → ref）
+          setProgress(8, `上传安装包（${formatSize(file.size)}），请保持页面打开…`);
+          await putBigFileWithProgress(path, base64, commitMessage, reportProgress);
+        } else {
+          setProgress(8, "检查仓库中是否已有同名文件…");
+          let sha = null;
+          try {
+            const existing = await ghApi(`/repos/${state.owner}/${state.repo}/contents/${encodePath(path)}`);
+            if (existing && existing.sha) sha = existing.sha;
+          } catch (err) {
+            if (err.status !== 404) throw err;
           }
-        );
+
+          await putFileWithProgress(path, base64, commitMessage, sha, reportProgress);
+        }
 
         item.fileName = file.name;
         item.size = formatSize(file.size);
@@ -765,6 +882,12 @@
     return { owner: CFG.owner || "", repo: CFG.repo || "" };
   }
 
+  function updateReleaseLink(owner, repo) {
+    const link = $("#releaseNewLink");
+    if (!link || !owner || !repo) return;
+    link.href = `https://github.com/${owner}/${repo}/releases/new`;
+  }
+
   function applyBrand() {
     const el = $("#brandName");
     if (!el) return;
@@ -790,6 +913,7 @@
 
     const guideRepo = $("#guideRepo");
     if (guideRepo) guideRepo.textContent = owner + "/" + repo;
+    updateReleaseLink(owner, repo);
 
     // 登录门禁：本会话已解锁则直接进入连接页，否则显示锁屏
     const lockUser = $("#lockUser");

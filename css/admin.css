@@ -479,6 +479,11 @@
 
 .lock-pass-panel { margin-top: 24px; }
 
+/* 大于 95 MB 的安装包：Releases 发布指引 */
+.big-file-guide { margin-top: 26px; }
+.big-file-guide .guide-note { margin-top: 10px; }
+.big-file-guide .guide-steps { margin-top: 14px; }
+
 /* ---------------- 响应式 ---------------- */
 @media (max-width: 900px) {
   .admin-grid, .workspace-grid { grid-template-columns: 1fr; }

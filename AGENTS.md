@@ -40,7 +40,7 @@
 - 公开页面（index.html）不得出现任何 GitHub 链接（导航/页脚/FAQ 均已移除），访客联系方式只有邮箱 `gfy2801220746@163.com`。
 - 管理后台有账号密码门禁（`#lockView`）：默认账号 `monzei`、初始密码 `monzei-admin`，哈希存 `js/config.js` 的 `admin.passHash`（SHA-256）；登录状态存 sessionStorage `df_admin_auth`，改密码会写 localStorage `df_admin_pass_hash` 并在已连接仓库时同步写回仓库 `js/config.js`。前端门禁只挡普通访客，真正上传权限仍由 GitHub PAT 把守。
 - 署名、简介、技能集中在 `js/config.js`。
-- 单文件上传上限 100 MB。
+- 单文件上传上限 95 MB（GitHub 仓库单文件硬上限 100 MiB，无法更高；Contents API 还要把文件转成 Base64 塞进 JSON，体积会涨约 1/3，所以留出安全余量）。大于 8 MB 的文件走 Git Data API（blob → tree → commit → ref），小文件仍走 Contents API。超过 95 MB 的安装包不进仓库，改用外部下载链接（GitHub Releases 单文件支持 2 GB 且不限流量）。
 
 ## 五、确认话术
 
