@@ -1,19 +1,19 @@
-/* DF.LAB 像素精灵库：用字符网格定义 16x16 像素画，运行时渲染为 SVG rect */
+/* monzei 像素精灵库：用字符网格定义 16x16 像素画，运行时渲染为 SVG rect（马里奥配色） */
 (function () {
   "use strict";
 
-  // 调色板：o=描边墨色 w=奶油白 c=青 p=粉 y=黄 d=深蓝灰 u=紫 g=灰蓝 i=跟随 currentColor
+  // 调色板（马里奥配色）：o=描边墨色 w=奶油白 c=马里奥红 p=金币黄 y=金币黄 d=背带裤蓝 u=砖块棕 g=灰蓝 i=跟随 currentColor
   const PALETTE = {
-    o: "#0a0c1e",
-    w: "#f6f0dd",
-    c: "#4be3ff",
-    p: "#ff5d8f",
-    y: "#ffcd4d",
-    d: "#2a3170",
-    u: "#9b7bff",
-    l: "#c9b8ff",
-    g: "#8f97c9",
-    k: "#121746"
+    o: "#1a1024",
+    w: "#fcf8e8",
+    c: "#e52521",
+    p: "#fbd000",
+    y: "#fbd000",
+    d: "#2a5bd7",
+    u: "#c84c0c",
+    l: "#f7a531",
+    g: "#9aa7d6",
+    k: "#1f47b0"
   };
 
   const SPRITES = {
@@ -38,10 +38,10 @@
     ],
     heart: [
       ".oo.oo.",
-      "opppppo",
-      "opwpppo",
-      ".opppo.",
-      "..opo..",
+      "occccco",
+      "ocwccco",
+      ".occco.",
+      "..oco..",
       "...o..."
     ],
     star: [

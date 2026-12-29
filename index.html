@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="独立开发者的像素风软件作品集，全部作品免费下载，持续更新。">
-  <meta name="theme-color" content="#0b0e26">
-  <title>DF.LAB · 像素软件作品集</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%230b0e26'/%3E%3Crect x='1' y='2' width='2' height='2' fill='%234be3ff'/%3E%3Crect x='5' y='2' width='2' height='2' fill='%234be3ff'/%3E%3Crect x='2' y='5' width='4' height='2' fill='%23ffcd4d'/%3E%3C/svg%3E">
+  <meta name="description" content="monzei 的个人作品集：独立开发的软件与智能体应用，持续更新。">
+  <meta name="theme-color" content="#2a5bd7">
+  <title>monzei · 像素软件作品集</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%232a5bd7'/%3E%3Crect x='1' y='2' width='2' height='2' fill='%23fbd000'/%3E%3Crect x='5' y='2' width='2' height='2' fill='%23fbd000'/%3E%3Crect x='2' y='5' width='4' height='2' fill='%23e52521'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,20 +18,18 @@
     <div class="hud-inner">
       <a class="brand" href="#top" aria-label="返回顶部">
         <span class="brand-sprite" data-sprite="robot"></span>
-        <span class="brand-name">DF<span class="brand-dot">.</span>LAB</span>
+        <span class="brand-name">monzei</span>
       </a>
       <nav class="hud-links" aria-label="主导航">
         <a href="#works"><span class="nav-cursor" data-sprite="cursor"></span>作品</a>
         <a href="#about"><span class="nav-cursor" data-sprite="cursor"></span>关于</a>
+        <a href="#faq"><span class="nav-cursor" data-sprite="cursor"></span>FAQ</a>
         <a id="navGithub" href="https://github.com/dong-feng110" target="_blank" rel="noopener"><span class="nav-cursor" data-sprite="cursor"></span>GitHub</a>
       </nav>
       <div class="hud-actions">
         <button class="sound-toggle" id="soundToggle" type="button" aria-label="开关 8-bit 音效" title="8-bit 音效">
           <span data-sprite="speakerOn"></span>
         </button>
-        <a class="px-btn px-btn-yellow px-btn-sm" href="admin.html">
-          <span class="btn-ico" data-sprite="upload"></span>上传安装包
-        </a>
       </div>
     </div>
   </header>
@@ -46,15 +44,15 @@
           <span>PLAYER 1 READY</span>
           <span class="tag-star" data-sprite="star"></span>
         </p>
-        <h1 class="hero-logo" id="heroBrand">DF.LAB</h1>
+        <h1 class="hero-logo" id="heroBrand">monzei</h1>
         <p class="hero-cn" id="heroHeadline">独立开发者的软件作品集</p>
-        <p class="hero-sub" id="heroTagline">把想法写成代码，把代码打包成软件。这里是我制作的全部作品，免费下载，持续更新。</p>
+        <p class="hero-sub" id="heroTagline">把想法写成代码，把代码做成软件与智能体。这里收录我制作的作品，持续更新。</p>
         <div class="hero-actions">
           <a class="px-btn px-btn-yellow px-btn-lg" href="#works" id="startBtn">
             <span class="btn-ico" data-sprite="cursor"></span>开始探索
           </a>
-          <a class="px-btn px-btn-cream px-btn-lg" href="admin.html">
-            <span class="btn-ico" data-sprite="upload"></span>上传安装包
+          <a class="px-btn px-btn-cream px-btn-lg" href="#about">
+            <span class="btn-ico" data-sprite="heart"></span>了解作者
           </a>
         </div>
       </div>
@@ -68,8 +66,8 @@
     <!-- ===================== 跑马灯 ===================== -->
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">
-        <span>★ 新作品持续更新</span><span>★ 全部免费下载</span><span>★ WINDOWS</span><span>★ MACOS</span><span>★ ANDROID</span><span>★ 独立开发</span>
-        <span>★ 新作品持续更新</span><span>★ 全部免费下载</span><span>★ WINDOWS</span><span>★ MACOS</span><span>★ ANDROID</span><span>★ 独立开发</span>
+        <span>★ 新作品持续更新</span><span>★ 软件与智能体</span><span>★ WINDOWS</span><span>★ MACOS</span><span>★ ANDROID</span><span>★ 独立开发</span>
+        <span>★ 新作品持续更新</span><span>★ 软件与智能体</span><span>★ WINDOWS</span><span>★ MACOS</span><span>★ ANDROID</span><span>★ 独立开发</span>
       </div>
     </div>
 
@@ -81,7 +79,7 @@
             <p class="sec-tag">STAGE 01 // SELECT</p>
             <h2 class="sec-title">软件作品</h2>
           </div>
-          <div class="works-tools">
+          <div class="works-tools" id="worksTools">
             <div class="filters" id="filters" role="tablist" aria-label="按平台筛选"></div>
             <label class="search">
               <span class="search-label">SEARCH</span>
@@ -108,7 +106,7 @@
           </div>
           <div class="hud-note">
             <span data-sprite="heart"></span>
-            <span>全部作品免费下载 · 持续更新</span>
+            <span>软件与智能体 · 持续更新</span>
           </div>
         </div>
 
@@ -116,9 +114,8 @@
 
         <div class="works-empty" id="worksEmpty" hidden>
           <span class="empty-ghost" data-sprite="ghost"></span>
-          <h3>GAME OVER? NO DATA</h3>
-          <p id="emptyText">还没有符合条件的软件，换个关键词或筛选条件试试。</p>
-          <a class="px-btn px-btn-yellow" href="admin.html"><span class="btn-ico" data-sprite="upload"></span>上传第一个作品</a>
+          <h3>COMING SOON</h3>
+          <p id="emptyText">新作品正在打磨中，敬请期待。</p>
         </div>
       </div>
     </section>
@@ -136,25 +133,26 @@
         <div class="player-panel reveal">
           <div class="player-left">
             <div class="avatar-frame">
-              <img id="aboutAvatar" src="" alt="开发者头像" loading="lazy">
+              <img id="aboutAvatar" src="img/avatar.png" alt="开发者头像" loading="lazy">
             </div>
             <div class="player-id">
               <p class="player-tag">PLAYER 1</p>
-              <h3 id="aboutName">Dong Feng</h3>
+              <h3 id="aboutName">monzei</h3>
               <p class="player-handle" id="aboutHandle">@dong-feng110</p>
               <p class="player-status"><i class="status-dot"></i>OPEN TO COLLABORATION</p>
             </div>
           </div>
           <div class="player-right">
-            <p class="player-bio" id="aboutBio">独立开发者，喜欢把日常里的小麻烦做成趁手的小工具。作品覆盖桌面效率、系统工具与移动端应用，全部在这里免费发布。</p>
+            <p class="player-bio" id="aboutBio">嗨，我是 monzei，一名独立开发者。喜欢把日常里的小麻烦做成趁手的小工具，也会折腾智能体应用，作品都收录在这里。</p>
             <div class="stats-list" id="skillList"></div>
             <div class="player-actions">
-              <a class="px-btn px-btn-dark" id="aboutGithub" href="https://github.com/dong-feng110" target="_blank" rel="noopener">访问 GitHub</a>
-              <a class="px-btn px-btn-dark" href="admin.html">管理后台</a>
+              <a class="px-btn px-btn-yellow" id="aboutMail" href="mailto:gfy2801220746@163.com">
+                <span class="btn-ico" data-sprite="star" data-palette='{"y":"#e52521","o":"#1a1024"}'></span>联系我
+              </a>
             </div>
           </div>
           <div class="player-foot">
-            <span>ID: <b id="idCode">DF-0110</b></span>
+            <span>ID: <b id="idCode">MZ-0110</b></span>
             <span>SINCE <b id="aboutSince">2024</b></span>
             <span class="foot-heart" data-sprite="heart"></span>
           </div>
@@ -162,20 +160,76 @@
       </div>
     </section>
 
-    <!-- ===================== 发布引导 ===================== -->
-    <section class="cta">
+    <!-- ===================== 常见问题 ===================== -->
+    <section class="faq" id="faq">
       <div class="wrap">
-        <div class="cta-panel reveal">
-          <span class="cta-coin coin-a" data-sprite="coin"></span>
-          <span class="cta-coin coin-b" data-sprite="coin"></span>
-          <span class="cta-star star-a" data-sprite="star"></span>
-          <span class="cta-star star-b" data-sprite="star"></span>
-          <p class="sec-tag">STAGE 03 // INSERT COIN</p>
-          <h2 class="cta-title">有新作品？<span>上传即发布。</span></h2>
-          <p class="cta-sub">进入管理后台，选择安装包并填写简介，公网页面会自动更新。</p>
-          <a class="px-btn px-btn-yellow px-btn-lg" href="admin.html">
-            <span class="btn-ico" data-sprite="cursor"></span>进入管理后台
-          </a>
+        <header class="sec-head reveal">
+          <div>
+            <p class="sec-tag">STAGE 03 // FAQ</p>
+            <h2 class="sec-title">常见问题</h2>
+          </div>
+        </header>
+
+        <div class="faq-list">
+          <details class="faq-item reveal" open>
+            <summary>
+              <span class="faq-q">Q</span>
+              <span class="faq-title">这里的软件都收费吗？</span>
+              <span class="faq-arrow" data-sprite="cursor"></span>
+            </summary>
+            <div class="faq-a">
+              <span class="faq-a-badge">A</span>
+              <p>不全是。有的作品目前免费开放使用（比如还在冷启动阶段的智能体应用，后续可能会推出订阅会员）；有的作品是付费软件，安装后可以先试用 3 天，试用结束需要在软件内输入激活码解锁完整功能。具体以每款软件内的说明为准。</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>
+              <span class="faq-q">Q</span>
+              <span class="faq-title">下载的安装包安全吗？</span>
+              <span class="faq-arrow" data-sprite="cursor"></span>
+            </summary>
+            <div class="faq-a">
+              <span class="faq-a-badge">A</span>
+              <p>所有软件都是我本人开发并直接发布在本站，安装包不含捆绑软件与广告插件，文件直接从本站仓库下载。</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>
+              <span class="faq-q">Q</span>
+              <span class="faq-title">支持哪些系统？</span>
+              <span class="faq-arrow" data-sprite="cursor"></span>
+            </summary>
+            <div class="faq-a">
+              <span class="faq-a-badge">A</span>
+              <p>每张作品卡片右上角都会标注支持的平台（Windows / macOS / Android），下载前请先确认和自己的设备一致。</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>
+              <span class="faq-q">Q</span>
+              <span class="faq-title">遇到 Bug 或有建议，怎么反馈？</span>
+              <span class="faq-arrow" data-sprite="cursor"></span>
+            </summary>
+            <div class="faq-a">
+              <span class="faq-a-badge">A</span>
+              <p>欢迎到我的 <a id="faqGithub" href="https://github.com/dong-feng110" target="_blank" rel="noopener">GitHub 主页</a> 提 Issue 或留言，也可以发邮件到 <a id="faqMail" href="mailto:gfy2801220746@163.com">gfy2801220746@163.com</a>，附上问题现象与使用系统，我会尽快修复。</p>
+            </div>
+          </details>
+
+          <details class="faq-item reveal">
+            <summary>
+              <span class="faq-q">Q</span>
+              <span class="faq-title">新作品多久更新一次？</span>
+              <span class="faq-arrow" data-sprite="cursor"></span>
+            </summary>
+            <div class="faq-a">
+              <span class="faq-a-badge">A</span>
+              <p>有新作品或版本更新会第一时间发布在这里，收藏本站就能看到最新内容。</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -185,8 +239,8 @@
   <footer class="footer">
     <div class="wrap footer-inner">
       <div class="footer-brand">
-        <span class="brand-name" id="footerBrand">DF<span class="brand-dot">.</span>LAB</span>
-        <p>© <span id="footerYear">2026</span> <span id="footerAuthor">Dong Feng</span> · MADE WITH <span class="foot-heart" data-sprite="heart"></span> &amp; CODE</p>
+        <span class="brand-name" id="footerBrand">monzei</span>
+        <p>© <span id="footerYear">2026</span> <span id="footerAuthor">monzei</span> · MADE WITH <span class="foot-heart" data-sprite="heart"></span> &amp; CODE</p>
       </div>
       <div class="footer-links">
         <a id="footerGithub" href="https://github.com/dong-feng110" target="_blank" rel="noopener">GITHUB</a>

@@ -632,7 +632,7 @@
   function applyBrand() {
     const el = $("#brandName");
     if (!el) return;
-    const brand = CFG.brand || "DF.LAB";
+    const brand = CFG.brand || "monzei";
     if (brand.includes(".")) {
       const [h, t] = brand.split(".");
       el.innerHTML = escapeHtml(h) + '<span class="brand-dot">.</span>' + escapeHtml(t);
