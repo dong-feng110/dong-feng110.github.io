@@ -369,11 +369,16 @@
   }
 
   async function connect(silent) {
-    const token = ($("#tokenInput").value || "").trim();
+    const token = ($("#tokenInput").value || "")
+      .replace(/[\s\u200B-\u200D\uFEFF]/g, "")
+      .replace(/^Bearer/i, "");
     const owner = ($("#ownerInput").value || "").trim();
     const repo = ($("#repoInput").value || "").trim();
 
     if (!token) return setConnectStatus("请填写 GitHub 令牌。", "err");
+    if (!/^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)/.test(token)) {
+      return setConnectStatus("令牌格式不对：应以 github_pat_（Fine-grained）或 ghp_（Classic）开头，请重新完整复制。", "err");
+    }
     if (!owner || !repo) return setConnectStatus("请填写仓库所有者和仓库名称。", "err");
 
     setConnectBusy(true);
