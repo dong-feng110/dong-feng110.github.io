@@ -12,12 +12,13 @@
   const LS_PASS = "df_admin_pass_hash";
   const SS_AUTH = "df_admin_auth";
 
-  // GitHub 对仓库内单个文件的硬上限是 100 MiB（104857600 字节），超过会被直接拒绝；
-  // 且 Contents API 要求把文件转成 Base64 塞进 JSON，体积会涨约 1/3，
-  // 所以真实可用上限取 95 MB，再大的文件请使用外部下载链接。
-  const MAX_FILE_SIZE = 95 * 1024 * 1024;
-  const MAX_FILE_LABEL = "95 MB";
-  const WARN_FILE_SIZE = 40 * 1024 * 1024;
+  // 实测结论：78.5 MB 的包转成 Base64 后请求体约 104.7 MB，直接 422。
+  // 原因是 GitHub 对单个请求体/单文件有约 100 MB 的硬上限（100 MiB = 104857600 字节），
+  // 所以真正能塞进仓库的体积只有上限的 3/4 左右。这里取 60 MB（请求体约 80 MB）留足余量；
+  // 更大的安装包不要走浏览器，改用 tools/publish-release.ps1 发 Releases（单文件支持 2 GB）。
+  const MAX_FILE_SIZE = 60 * 1024 * 1024;
+  const MAX_FILE_LABEL = "60 MB";
+  const WARN_FILE_SIZE = 20 * 1024 * 1024;
   // 超过该体积改走 Git Data API（blobs → trees → commits → refs），
   // 避免 Contents API 对大文件返回 422 的问题。
   const BIG_FILE_THRESHOLD = 8 * 1024 * 1024;
@@ -179,7 +180,7 @@
       return `请求体过大：文件超过 GitHub 单文件上限，无法直接放进仓库，请改用外部下载链接。`;
     }
     if (status === 422) {
-      return withRaw(`请求被拒绝：可能是文件超过 ${MAX_FILE_LABEL}、文件名冲突，或仓库刚被更新过`);
+      return withRaw(`请求被拒绝：可能是文件超过 ${MAX_FILE_LABEL}（Base64 后撑破请求体），或文件名冲突。大包请用 tools/publish-release.ps1 发 Releases`);
     }
     if (status === 409) return "软件清单或仓库刚被更新过，请刷新页面后重试。";
     if (raw) return raw;
@@ -610,9 +611,9 @@
       $("#swFile").value = "";
       dz.classList.remove("has-file");
       dzTitle.textContent = "点击选择或拖拽安装包到此处";
-      hint.textContent = `「${file.name}」大小为 ${formatSize(file.size)}，超过 ${MAX_FILE_LABEL} 上限（GitHub 仓库单文件硬上限 100 MB）。请改用下方外部下载链接。`;
+      hint.textContent = `「${file.name}」大小为 ${formatSize(file.size)}，超过 ${MAX_FILE_LABEL} 上限（浏览器上传要先转 Base64，GitHub 单个请求体约 100 MB 就到顶）。请用 tools/publish-release.ps1 发到 Releases，再把直链填到下方外部下载链接。`;
       hint.className = "hint err";
-      toast(`安装包超过 ${MAX_FILE_LABEL}，请改用外部下载链接`, "error");
+      toast(`安装包超过 ${MAX_FILE_LABEL}，请改用 Releases + 外部下载链接`, "error");
       return;
     }
 
@@ -740,7 +741,7 @@
 
       if (file) {
         if (file.size > MAX_FILE_SIZE) {
-          throw new Error(`安装包 ${formatSize(file.size)} 超过 ${MAX_FILE_LABEL} 上限，请改用外部下载链接`);
+          throw new Error(`安装包 ${formatSize(file.size)} 超过 ${MAX_FILE_LABEL} 上限，请用 tools/publish-release.ps1 发到 Releases 后填外部下载链接`);
         }
 
         setProgress(4, "读取安装包文件…");

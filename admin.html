@@ -152,15 +152,15 @@
                 <input id="swFile" type="file" hidden>
                 <span class="dz-icon" data-sprite="upload"></span>
                 <p class="dz-title" id="dzTitle">点击选择或拖拽安装包到此处</p>
-                <p class="dz-sub">支持 exe / msi / dmg / apk / zip 等，单个文件不超过 95 MB</p>
+                <p class="dz-sub">支持 exe / msi / dmg / apk / zip 等，单个文件不超过 60 MB（更大的走下方发布脚本）</p>
               </div>
               <p class="hint" id="fileHint"></p>
             </div>
 
             <div class="field">
               <label for="swExternal">或填写外部下载链接（可选）</label>
-              <input id="swExternal" type="url" placeholder="https://... 适用于大于 95 MB 的文件" autocomplete="off">
-              <p class="hint">同时选择了文件时，优先使用上传的文件。超过 95 MB 的安装包放不进仓库（GitHub 单文件硬上限 100 MB），可以传到 GitHub Releases 或网盘后把直链填到这里：Releases 单文件支持 2 GB，且不限下载流量。</p>
+              <input id="swExternal" type="url" placeholder="https://... 适用于大于 60 MB 的文件" autocomplete="off">
+              <p class="hint">同时选择了文件时，优先使用上传的文件。浏览器上传要先转成 Base64，体积涨约 1/3，GitHub 单个请求体到 100 MB 就报 422，所以这里只留 60 MB 的余量；更大的包用 <code>tools/publish-release.ps1</code> 发到 Releases（单文件 2 GB、不限下载流量），再把直链填到这里。</p>
             </div>
 
             <div class="progress" id="progressWrap" hidden>
@@ -182,10 +182,11 @@
       </div>
 
       <div class="px-panel panel-cyan big-file-guide">
-        <h2 class="panel-title"><i class="step-no">?</i>大于 95 MB 的安装包怎么发</h2>
-        <p class="guide-note">GitHub 仓库放不下 100 MB 以上的单个文件，但 Releases 可以，而且访客点「下载」就直接开始下载，不用跳网盘、不用登录、不用提取码。</p>
+        <h2 class="panel-title"><i class="step-no">?</i>大于 60 MB 的安装包怎么发</h2>
+        <p class="guide-note">仓库塞不下的包交给 Releases：单文件最大 2 GB，访客点「下载」就直接开始下载，不用跳网盘、不用登录、不用提取码。</p>
         <ol class="guide-steps">
-          <li>打开 <a id="releaseNewLink" href="https://github.com/" target="_blank" rel="noopener">本仓库的 Releases 新建页</a>（地址已按你连接的仓库自动填好）。</li>
+          <li><b>推荐：一条命令自动发。</b>在仓库目录执行 <code>pwsh -File tools\publish-release.ps1 -File "安装包路径" -Tag v0.1.4</code>，脚本会自动建 Release、传文件，并打印直链。脚本源码就在仓库的 <code>tools\publish-release.ps1</code>。</li>
+          <li>或者手动来：打开 <a id="releaseNewLink" href="https://github.com/" target="_blank" rel="noopener">本仓库的 Releases 新建页</a>（地址已按你连接的仓库自动填好）。</li>
           <li>Tag 填版本号（如 <code>v0.1.4</code>），标题写软件名，点 <b>Publish release</b>。</li>
           <li>在发布好的页面里把安装包拖进 <b>Attach binaries</b> 区域，单文件最大 2 GB，上传完会出现下载链接。</li>
           <li>复制那个 <code>.../releases/download/...</code> 直链，粘贴到左侧「外部下载链接」，点「上传并发布」。</li>
