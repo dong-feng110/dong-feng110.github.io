@@ -1,4 +1,4 @@
-/* DF.LAB 管理后台：通过 GitHub Contents API 上传安装包并更新 software.json */
+/* monzei 管理后台：账号密码门禁 + 通过 GitHub Contents API 上传安装包并更新 software.json */
 (function () {
   "use strict";
 
@@ -9,6 +9,8 @@
   const LS_TOKEN = "df_admin_token";
   const LS_OWNER = "df_admin_owner";
   const LS_REPO = "df_admin_repo";
+  const LS_PASS = "df_admin_pass_hash";
+  const SS_AUTH = "df_admin_auth";
 
   const MAX_FILE_SIZE = 100 * 1024 * 1024; // GitHub 仓库单文件上限 100 MB
   const WARN_FILE_SIZE = 50 * 1024 * 1024;
@@ -222,6 +224,131 @@
     });
     state.manifestSha = res.content.sha;
     state.items = items;
+  }
+
+  /* ============================================================
+     登录门禁（前端校验，只挡普通访客；上传权限仍由 GitHub 令牌把守）
+     ============================================================ */
+  async function sha256Hex(text) {
+    if (!window.crypto || !crypto.subtle) {
+      throw new Error("当前环境不支持本地密码校验，请用 https 或 localhost 打开后台。");
+    }
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  function currentAdminUser() {
+    return (CFG.admin && CFG.admin.user) || "monzei";
+  }
+
+  function currentPassHash() {
+    return localStorage.getItem(LS_PASS) || (CFG.admin && CFG.admin.passHash) || "";
+  }
+
+  function setLockStatus(text, cls) {
+    const el = $("#lockStatus");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "connect-status" + (cls ? " " + cls : "");
+  }
+
+  function showLockView() {
+    $("#lockView").hidden = false;
+    $("#connectView").hidden = true;
+    $("#workspaceView").hidden = true;
+    const passPanel = $("#passPanel");
+    if (passPanel) passPanel.hidden = true;
+  }
+
+  function enterConnect() {
+    $("#lockView").hidden = true;
+    $("#connectView").hidden = false;
+    $("#workspaceView").hidden = true;
+    const passPanel = $("#passPanel");
+    if (passPanel) passPanel.hidden = false;
+    const savedToken = localStorage.getItem(LS_TOKEN);
+    if (savedToken && !state.token) {
+      $("#tokenInput").value = savedToken;
+      connect(true);
+    }
+  }
+
+  async function unlock() {
+    const user = ($("#lockUser").value || "").trim();
+    const pass = $("#lockPass").value || "";
+    if (!pass) return setLockStatus("请输入密码。", "err");
+    if (user !== currentAdminUser()) return setLockStatus("账号或密码不正确。", "err");
+    let hash;
+    try {
+      hash = await sha256Hex(pass);
+    } catch (err) {
+      return setLockStatus(err.message, "err");
+    }
+    if (hash !== currentPassHash()) return setLockStatus("账号或密码不正确。", "err");
+    sessionStorage.setItem(SS_AUTH, "1");
+    $("#lockPass").value = "";
+    setLockStatus("", "");
+    enterConnect();
+  }
+
+  async function handleChangePass(e) {
+    e.preventDefault();
+    const st = $("#passStatus");
+    const set = (text, cls) => {
+      st.textContent = text || "";
+      st.className = "connect-status" + (cls ? " " + cls : "");
+    };
+    const oldPass = $("#oldPass").value || "";
+    const newPass = $("#newPass").value || "";
+    if (!oldPass || !newPass) return set("请填写当前密码和新密码。", "err");
+    if (newPass.length < 6) return set("新密码至少 6 位。", "err");
+
+    let oldHash, newHash;
+    try {
+      oldHash = await sha256Hex(oldPass);
+      newHash = await sha256Hex(newPass);
+    } catch (err) {
+      return set(err.message, "err");
+    }
+    if (oldHash !== currentPassHash()) return set("当前密码不正确。", "err");
+
+    // 先在本浏览器生效（覆盖 config 中的哈希）
+    localStorage.setItem(LS_PASS, newHash);
+    $("#oldPass").value = "";
+    $("#newPass").value = "";
+
+    if (!state.token || !state.owner || !state.repo) {
+      set("新密码已在本浏览器生效；连接 GitHub 仓库后再修改可同步到全站。", "ok");
+      toast("管理密码已更新（仅本浏览器）", "success");
+      return;
+    }
+
+    try {
+      set("本浏览器已生效，正在同步到 GitHub 仓库…", "");
+      const filePath = "js/config.js";
+      const apiPath = `/repos/${state.owner}/${state.repo}/contents/${filePath}`;
+      const meta = await ghApi(apiPath);
+      const text = base64ToUtf8(meta.content);
+      const re = /passHash:\s*"[0-9a-fA-F]{64}"/;
+      if (!re.test(text)) throw new Error("仓库中的 js/config.js 未找到 passHash 字段");
+      const updated = text.replace(re, 'passHash: "' + newHash + '"');
+      await ghApi(apiPath, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "chore: 修改管理后台登录密码",
+          content: utf8ToBase64(updated),
+          sha: meta.sha
+        })
+      });
+      set("新密码已保存并同步到仓库，约 1 分钟后对所有设备生效。", "ok");
+      toast("管理密码已更新并同步到仓库", "success");
+    } catch (err) {
+      set("已在本浏览器生效，但同步仓库失败：" + describeError(err) + "（可稍后重试）", "warn");
+      toast("密码已在本浏览器生效，仓库同步失败", "error");
+    }
   }
 
   /* ============================================================
@@ -655,11 +782,25 @@
     const guideRepo = $("#guideRepo");
     if (guideRepo) guideRepo.textContent = owner + "/" + repo;
 
-    const savedToken = localStorage.getItem(LS_TOKEN);
-    if (savedToken) {
-      $("#tokenInput").value = savedToken;
-      connect(true);
+    // 登录门禁：本会话已解锁则直接进入连接页，否则显示锁屏
+    const lockUser = $("#lockUser");
+    if (lockUser) lockUser.value = currentAdminUser();
+    $("#lockBtn").addEventListener("click", unlock);
+    ["#lockUser", "#lockPass"].forEach((sel) => {
+      const el = $(sel);
+      if (el) {
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") unlock();
+        });
+      }
+    });
+    if (sessionStorage.getItem(SS_AUTH) === "1") {
+      enterConnect();
+    } else {
+      showLockView();
     }
+
+    $("#passForm").addEventListener("submit", handleChangePass);
 
     $("#connectBtn").addEventListener("click", () => connect(false));
     $("#disconnectBtn").addEventListener("click", disconnect);

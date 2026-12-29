@@ -153,11 +153,6 @@
     const avatar = $("#aboutAvatar");
     if (avatar && CFG.avatar) avatar.src = CFG.avatar;
 
-    const gh = "https://github.com/" + (CFG.githubUser || "");
-    ["#navGithub", "#faqGithub", "#footerGithub"].forEach((sel) => {
-      const el = $(sel);
-      if (el) el.href = gh;
-    });
     if (CFG.email) {
       const mail = "mailto:" + CFG.email;
       ["#aboutMail", "#faqMail"].forEach((sel) => {

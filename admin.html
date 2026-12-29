@@ -33,8 +33,28 @@
       <p class="admin-sub">连接你的 GitHub 仓库后，上传安装包即可自动发布到公网页面。</p>
     </div>
 
+    <!-- ============ 登录门禁 ============ -->
+    <section id="lockView" class="lock-wrap">
+      <div class="px-panel lock-panel">
+        <h2 class="panel-title"><i class="step-no">!</i>管理员登录</h2>
+        <div class="field">
+          <label for="lockUser">账号</label>
+          <input id="lockUser" type="text" value="monzei" autocomplete="username" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="lockPass">密码</label>
+          <input id="lockPass" type="password" placeholder="输入管理密码" autocomplete="current-password">
+        </div>
+        <button class="px-btn px-btn-yellow btn-block" id="lockBtn" type="button">
+          <span class="btn-ico" data-sprite="cursor"></span>进入管理后台
+        </button>
+        <p class="connect-status" id="lockStatus"></p>
+        <p class="hint">后台仅站长本人使用；登录后还需填写 GitHub 令牌才能真正上传安装包。首次登录后请在页面底部「修改管理密码」里改掉默认密码。</p>
+      </div>
+    </section>
+
     <!-- ============ 连接面板 ============ -->
-    <section id="connectView" class="admin-grid">
+    <section id="connectView" class="admin-grid" hidden>
       <div class="px-panel">
         <h2 class="panel-title"><i class="step-no">01</i>连接 GitHub 仓库</h2>
         <div class="field">
@@ -72,6 +92,28 @@
         </ol>
         <p class="guide-note">令牌可随时在 GitHub 设置中撤销；页面本身是公开的，但令牌只存在你的浏览器里。</p>
       </div>
+    </section>
+
+    <!-- ============ 修改管理密码（登录后即可用，不必先连接仓库） ============ -->
+    <section id="passPanel" class="px-panel lock-pass-panel" hidden>
+      <h2 class="panel-title"><i class="step-no">04</i>修改管理密码</h2>
+      <form id="passForm" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="oldPass">当前密码</label>
+            <input id="oldPass" type="password" placeholder="输入当前密码" autocomplete="current-password">
+          </div>
+          <div class="field">
+            <label for="newPass">新密码（至少 6 位）</label>
+            <input id="newPass" type="password" placeholder="输入新密码" autocomplete="new-password">
+          </div>
+        </div>
+        <button class="px-btn px-btn-cream btn-block" id="passBtn" type="submit">
+          <span class="btn-ico" data-sprite="check"></span>保存新密码
+        </button>
+        <p class="connect-status" id="passStatus"></p>
+        <p class="hint">新密码会先在本浏览器生效；若已连接 GitHub 仓库，会同步写入仓库的 js/config.js，Pages 重新构建后对所有设备生效。</p>
+      </form>
     </section>
 
     <!-- ============ 工作台 ============ -->

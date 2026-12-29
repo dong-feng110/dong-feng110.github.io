@@ -12,5 +12,11 @@ window.SITE_CONFIG = {
   tagline: "把想法写成代码，把代码做成软件与智能体。这里收录我制作的作品，持续更新。",
   bio: "嗨，我是 monzei，一名独立开发者。喜欢把日常里的小麻烦做成趁手的小工具，也会折腾智能体应用，作品都收录在这里。",
   skills: ["桌面应用", "效率工具", "系统工具", "移动端", "Web 应用"],
-  since: "2024"
+  since: "2024",
+  // 管理后台登录门禁（前端校验，只挡普通访客；真正的上传权限由 GitHub 令牌把守）
+  // 初始账号 monzei，初始密码 monzei-admin；登录后可在后台「修改管理密码」里更改
+  admin: {
+    user: "monzei",
+    passHash: "109aec33d39714aaeda202894bc61e4f5f6a1f6238ecc2d8d9d4f4dd8c1dfded"
+  }
 };

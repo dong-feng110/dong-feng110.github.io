@@ -464,6 +464,21 @@
 
 .list-hint { margin-top: 14px; }
 
+/* ---------------- 登录门禁 / 修改密码 ---------------- */
+.lock-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 14px 0 40px;
+}
+
+.lock-panel {
+  width: 100%;
+  max-width: 430px;
+  box-shadow: 8px 8px 0 var(--pink);
+}
+
+.lock-pass-panel { margin-top: 24px; }
+
 /* ---------------- 响应式 ---------------- */
 @media (max-width: 900px) {
   .admin-grid, .workspace-grid { grid-template-columns: 1fr; }

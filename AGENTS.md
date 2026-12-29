@@ -37,6 +37,8 @@
 - 像素精灵定义在 `js/sprites.js`，字符网格每行宽度必须一致。
 - `css/style.css` 中的 `[hidden] { display: none !important; }` 必须保留。
 - 后台 `js/admin.js` 依赖的 ID/class 不得改动；上传走 GitHub Contents API（`api.github.com` 支持 CORS），安装包存 `downloads/`，清单为 `software.json`。
+- 公开页面（index.html）不得出现任何 GitHub 链接（导航/页脚/FAQ 均已移除），访客联系方式只有邮箱 `gfy2801220746@163.com`。
+- 管理后台有账号密码门禁（`#lockView`）：默认账号 `monzei`、初始密码 `monzei-admin`，哈希存 `js/config.js` 的 `admin.passHash`（SHA-256）；登录状态存 sessionStorage `df_admin_auth`，改密码会写 localStorage `df_admin_pass_hash` 并在已连接仓库时同步写回仓库 `js/config.js`。前端门禁只挡普通访客，真正上传权限仍由 GitHub PAT 把守。
 - 署名、简介、技能集中在 `js/config.js`。
 - 单文件上传上限 100 MB。
 
