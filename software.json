@@ -1,4 +1,28 @@
 {
-  "updatedAt": "",
-  "items": []
+  "updatedAt": "2026-12-29T12:46:12.347Z",
+  "items": [
+    {
+      "id": "sw-my8p9htnz9rr",
+      "name": "代账OA系统桌面软件（前端）",
+      "version": "v0.0.1",
+      "description": "代账公司企业内部OA系统，安装时需同时安装：代账OA系统软件（服务端）、Java与MySQL环境一键配置安装包。",
+      "platforms": [
+        "Windows",
+        "Web"
+      ],
+      "tags": [
+        "效率",
+        "桌面软件",
+        "OA"
+      ],
+      "icon": "🚀",
+      "size": "外部链接",
+      "fileName": "",
+      "downloadUrl": "",
+      "externalUrl": "https://github.com/dong-feng110/dong-feng110.github.io/releases/download/v0.1.4/default.zip",
+      "createdAt": "2026-12-29T12:46:12.347Z",
+      "updatedAt": "2026-12-29",
+      "demo": false
+    }
+  ]
 }
