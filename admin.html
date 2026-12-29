@@ -4,53 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#05070f">
+  <meta name="theme-color" content="#0b0e26">
   <title>管理后台 · DF.LAB</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4 56 18v28L32 60 8 46V18z' fill='%23070b18' stroke='url(%23g)' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='24' fill='url(%23g)'%3EDF%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%230b0e26'/%3E%3Crect x='1' y='2' width='2' height='2' fill='%234be3ff'/%3E%3Crect x='5' y='2' width='2' height='2' fill='%234be3ff'/%3E%3Crect x='2' y='5' width='4' height='2' fill='%23ffcd4d'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body class="admin-body">
-  <div class="bg-fx" aria-hidden="true">
-    <div class="bg-grid"></div>
-    <div class="bg-glow glow-a"></div>
-    <div class="bg-glow glow-b"></div>
-    <div class="bg-noise"></div>
-  </div>
+  <div class="sky-stars" aria-hidden="true"></div>
+  <div class="crt" aria-hidden="true"></div>
 
-  <header class="nav scrolled">
-    <div class="nav-inner">
+  <header class="hud-nav">
+    <div class="hud-inner">
       <a class="brand" href="index.html">
-        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#22d3ee"/>
-              <stop offset="1" stop-color="#8b5cf6"/>
-            </linearGradient>
-          </defs>
-          <path d="M32 4 56 18v28L32 60 8 46V18z" stroke="url(#brandGrad)" stroke-width="4" fill="rgba(7,11,24,.7)"/>
-          <path d="M32 15 46 23v16l-14 8-14-8V23z" fill="url(#brandGrad)" opacity=".18"/>
-          <circle cx="32" cy="31" r="5" fill="url(#brandGrad)"/>
-        </svg>
+        <span class="brand-sprite" data-sprite="robot"></span>
         <span class="brand-name" id="brandName">DF<span class="brand-dot">.</span>LAB</span>
       </a>
-      <a class="btn btn-ghost btn-sm" href="index.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
-        返回首页
+      <a class="px-btn px-btn-cream px-btn-sm" href="index.html">
+        <span class="btn-ico" data-sprite="cursor"></span>返回首页
       </a>
     </div>
   </header>
 
   <main class="admin-main">
     <div class="admin-head">
-      <p class="section-label"><span>ADMIN</span> CONSOLE</p>
+      <p class="sec-tag">ADMIN CONSOLE // SYSTEM</p>
       <h1>管理后台</h1>
       <p class="admin-sub">连接你的 GitHub 仓库后，上传安装包即可自动发布到公网页面。</p>
     </div>
 
     <!-- ============ 连接面板 ============ -->
     <section id="connectView" class="admin-grid">
-      <div class="panel">
+      <div class="px-panel">
         <h2 class="panel-title"><i class="step-no">01</i>连接 GitHub 仓库</h2>
         <div class="field">
           <label for="tokenInput">GitHub 令牌（Fine-grained PAT）</label>
@@ -71,11 +56,13 @@
           <input id="rememberToken" type="checkbox" checked>
           <span>记住令牌（下次打开自动连接）</span>
         </label>
-        <button class="btn btn-primary btn-block" id="connectBtn" type="button">验证并连接</button>
+        <button class="px-btn px-btn-yellow btn-block" id="connectBtn" type="button">
+          <span class="btn-ico" data-sprite="cursor"></span>验证并连接
+        </button>
         <p class="connect-status" id="connectStatus"></p>
       </div>
 
-      <div class="panel guide-panel">
+      <div class="px-panel panel-cyan">
         <h2 class="panel-title"><i class="step-no">?</i>如何获取令牌</h2>
         <ol class="guide-steps">
           <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 新建 Fine-grained token</a> 页面并登录。</li>
@@ -98,13 +85,13 @@
           </div>
         </div>
         <div class="conn-actions">
-          <a class="btn btn-ghost btn-sm" id="viewSiteBtn" href="index.html" target="_blank" rel="noopener">查看公网页面 ↗</a>
-          <button class="btn btn-ghost btn-sm" id="disconnectBtn" type="button">断开连接</button>
+          <a class="px-btn px-btn-yellow px-btn-sm" id="viewSiteBtn" href="index.html" target="_blank" rel="noopener">查看公网页面 ↗</a>
+          <button class="px-btn px-btn-cream px-btn-sm" id="disconnectBtn" type="button">断开连接</button>
         </div>
       </div>
 
       <div class="admin-grid workspace-grid">
-        <div class="panel">
+        <div class="px-panel">
           <h2 class="panel-title"><i class="step-no">02</i>上传新软件</h2>
           <form id="uploadForm" novalidate>
             <div class="field-row">
@@ -143,7 +130,7 @@
               <label>安装包文件</label>
               <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="选择或拖拽安装包文件">
                 <input id="swFile" type="file" hidden>
-                <div class="dz-icon">⬆</div>
+                <span class="dz-icon" data-sprite="upload"></span>
                 <p class="dz-title" id="dzTitle">点击选择或拖拽安装包到此处</p>
                 <p class="dz-sub">支持 exe / msi / dmg / apk / zip 等，单个文件不超过 100 MB</p>
               </div>
@@ -161,11 +148,13 @@
               <span class="progress-text" id="progressText">准备中…</span>
             </div>
 
-            <button class="btn btn-primary btn-block" id="uploadBtn" type="submit">上传并发布</button>
+            <button class="px-btn px-btn-yellow btn-block" id="uploadBtn" type="submit">
+              <span class="btn-ico" data-sprite="upload"></span>上传并发布
+            </button>
           </form>
         </div>
 
-        <div class="panel">
+        <div class="px-panel panel-pink">
           <h2 class="panel-title"><i class="step-no">03</i>已发布作品 <span class="count-badge" id="adminCount">0</span></h2>
           <div class="admin-list" id="adminList"></div>
           <p class="hint list-hint">删除只影响页面展示，已上传到仓库的安装包文件会一并清理。</p>
@@ -177,6 +166,7 @@
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
   <script src="js/config.js"></script>
+  <script src="js/sprites.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>
